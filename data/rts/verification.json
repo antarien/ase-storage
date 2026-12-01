@@ -1,0 +1,33 @@
+{
+  "$schema": "rts-verification-schema.json",
+  "$comment": "Standard checks of ase-storage. StorageIniSystem::on_start (keycard/storage_ini_sys.cpp) lays ONE manager with StorageMgrTag; StorageAcssPolSystem (acl/storage_acss_pol_sys.cpp) sorts every pending check into granted or denied, one mark each; StorageKycdRevSynSystem (keycard/storage_kycd_rev_syn_sys.cpp) reads STG_CONST_KYCD_HASH_BYTES as the byte size of a keycard hash. A player problem is added here as a rule (\"as a player ...\").",
+  "_usecase": "usecase:100265 - check access clearance",
+
+  "description": "Verification rules for the standard test of ase-storage",
+
+  "entity_count_expectations": {
+    "one_manager": {
+      "tag": "StorageMgrTag",
+      "expected": 1,
+      "description": "StorageIniSystem lays exactly one manager entity"
+    }
+  },
+
+  "tag_consistency": {
+    "access_verdict_exclusive": {
+      "exclusive_tags": ["StorageAcssGrntTag", "StorageAcssDenyTag"],
+      "severity": "error",
+      "description": "an access check ends granted or denied, never both (StorageAcssPolSystem: what failed a step carries Deny, the rest Grnt)"
+    }
+  },
+
+  "field_constraints": {
+    "keycard_hash_bytes_positive": {
+      "owner": "global",
+      "field": "STG_CONST_KYCD_HASH_BYTES",
+      "constraint": "> 0",
+      "severity": "error",
+      "description": "the byte size of a keycard hash StorageKycdRevSynSystem reads is a positive protocol constant"
+    }
+  }
+}

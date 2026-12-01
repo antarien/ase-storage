@@ -1,0 +1,32 @@
+{
+  "$schema": "rts-flow-schema.json",
+  "$comment": "Standard module test of ase-storage (ARCH_ASE_MOD_TESTS): composes StorageModule alone, judges verification.json. A problem a player saw is added to verification.json as a rule, never as test code.",
+  "_usecase": "usecase:100265 - check access clearance",
+
+  "module": {
+    "name": "ase-storage",
+    "hub_prefix": "STG_",
+    "version": "see VERSION",
+    "description": "Storage module - keycards, access rules, realms, workflows, audit and quota"
+  },
+
+  "simulation": {
+    "max_ticks": 30,
+    "tick_rate_hz": 30,
+    "seed": 42,
+    "log_every_n_ticks": 10
+  },
+
+  "entity_types": {
+    "MANAGER": {
+      "description": "Singleton storage manager (StorageIniSystem::on_start, Initialization)",
+      "tag_marker": "StorageMgrTag",
+      "hub_marker": ""
+    }
+  },
+
+  "includes": {
+    "hub_input": "hub-input.json",
+    "verification": "verification.json"
+  }
+}

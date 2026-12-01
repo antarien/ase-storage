@@ -64,3 +64,29 @@ set_target_properties(${PROJECT_NAME}-test PROPERTIES
 )
 
 add_test(NAME ${PROJECT_NAME}-test COMMAND ${PROJECT_NAME}-test)
+
+#[[
+STANDARD MODULE TEST (register B1429, ARCH_ASE_MOD_TESTS)
+@usecase     usecase:100265 - check access clearance
+@actor       Provider Credential Keeper (PROVCREKEE)
+The generic CLI simulation of ase::tests::run with the ONE adapter ModuleTestAdapter: it composes
+StorageModule alone, resolves the tags from codegen.json and judges data/rts/verification.json.
+Exit code 1 when a rule is violated. A problem a player saw is added to verification.json as a rule.
+The RTS directory is baked in absolute: `ase tests` starts the binary directly, with no flag.
+]]
+add_executable(${PROJECT_NAME}-standard-test test_storage_standard.cpp)
+target_link_libraries(${PROJECT_NAME}-standard-test PRIVATE
+    ase::storage
+    ase::hub
+    ase::tests
+)
+target_compile_definitions(${PROJECT_NAME}-standard-test
+    PRIVATE ASE_MODULE_TEST_RTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../data/rts"
+)
+set_target_properties(${PROJECT_NAME}-standard-test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
+add_test(NAME ${PROJECT_NAME}-standard-test
+    COMMAND ${PROJECT_NAME}-standard-test --rts ${CMAKE_CURRENT_SOURCE_DIR}/../data/rts
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)

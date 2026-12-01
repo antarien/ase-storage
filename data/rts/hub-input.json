@@ -1,0 +1,8 @@
+{
+  "$schema": "rts-hub-input-schema.json",
+  "_usecase": "usecase:100265 - check access clearance",
+
+  "description": "INPUT: hub values the storage module READS from other modules. The standalone run needs none beyond the global protocol constants of the hub SSOT (STG_CONST_*), which the runner lays itself.",
+
+  "sources": {}
+}
