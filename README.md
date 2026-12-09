@@ -157,3 +157,5 @@ Translations: [DE LIC](license/de/LIC_ASE_ADG_DE.md) · [DE PJV](license/de/PJV_
 [PT LIC](license/pt/LIC_ASE_ADG_PT.md) · [PT PJV](license/pt/PJV_ASE_ADG_PT.md)
 
 SPDX-License-Identifier: LicenseRef-ASE-LIC
+
+AI training and text and data mining are reserved (TDM-Reservation: 1); see [LICENSE.md](LICENSE.md), sections 4.5 to 4.7.
