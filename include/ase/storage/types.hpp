@@ -15,7 +15,7 @@
  * @usecase     usecase:100265 - check access clearance
  * @actor       Provider Credential Keeper (PROVCREKEE)
  * @created     2026-04-04
- * @modified    2026-11-16
+ * @modified    2026-12-11
  * @version     00.00.39.00039 [core]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
@@ -423,5 +423,7 @@ constexpr uint8_t KYCD_PST_OP_REVOKE = 1;   // Mark the durable keycard document
 // and projected only as an owner-scoped SES_KYCD_HOLDS_<cw> boolean verdict — never a string
 // or per-index key over the Hub.
 constexpr uint32_t KYCD_DECODE_CWRD_MAX   = 64;  // max codewords parsed out of a recovered keycard document
+
+constexpr uint32_t STG_MGR_ENTITY_NEED = 1u;  // entities the storage manager start creates: the one manager (AC-AVT-STORAGE-0001)
 
 }  // namespace ase::storage

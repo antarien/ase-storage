@@ -1,0 +1,60 @@
+{
+ "build": "/mnt/code/SRC/GITHUB/ase/build/unit-acceptance/world",
+ "criteria": [
+  {
+   "counter_aborted": true,
+   "counter_broke": true,
+   "counter_detail": "early abort: sample 1 beyond 0 at sample 1 (1 s); the run stopped there and did not run to its end",
+   "counter_reached_s": 1.0,
+   "counter_reached_samples": 1,
+   "drawn_ranges": 1,
+   "fault": "",
+   "file": "AC-AVT-STORAGE-0001.json",
+   "id": "AC-AVT-STORAGE-0001",
+   "nominal_aborted": true,
+   "nominal_detail": "early abort: sample 1 beyond 0 at sample 1 (1 s); the run stopped there and did not run to its end",
+   "nominal_measured": 1.0,
+   "nominal_passed": false,
+   "nominal_reached_s": 1.0,
+   "nominal_reached_samples": 1,
+   "property_held": false,
+   "red": false,
+   "source": "",
+   "state": "draft",
+   "statement": "Ist der lebende Platz der Entity-Ablage kleiner als der Bedarf, legt kein System von ase-storage eine Entitaet an, auch wenn der vom Hub gemessene Raum noch Platz meldet: der Manager der Ablage wartet beim Start, bis Platz frei wird, und ein Weltlauf bricht nie an der Entitaetsmaske ab."
+  }
+ ],
+ "module": "ase-storage",
+ "red": [],
+ "root_commit": "473ca9cb0ce558322d42abee4bbe1ec7f4e3342b",
+ "source": {
+  "head": "473ca9cb0ce558322d42abee4bbe1ec7f4e3342b",
+  "paths": {
+   "core/ase-ecs/src/app.cpp": "baefe73df6ec3a155245805facdd4294ccd996952b76941b94f0fde603e25862",
+   "modules/ase-rsn-admission/tests/test_rsn_admission_acceptance.cpp": "8b5e401a8fdf759031f78fba1c4263d4137aac20c5c4e4b5d503add4d2a47465",
+   "modules/ase-rsn-anticheat/acceptance/AC-AVT-RSN-ANTICHEAT-0007.json": "2118520f43c34b58be02b6df5d1fa43c02386866ac20532438d7c37c643aa0ba",
+   "modules/ase-rsn-anticheat/acceptance/AC-AVT-RSN-ANTICHEAT-0008.json": "83c4322af05b9bd495314c96c7673ed68d6096c1e6c88620da2e636ba6401d9d",
+   "modules/ase-rsn-anticheat/acceptance/AC-AVT-RSN-ANTICHEAT-0009.json": "cc09819935806a2516b95cfa763012ddda96440e7f74b45e02dcb8ecdc1c140c",
+   "modules/ase-rsn-anticheat/acceptance/AC-AVT-RSN-ANTICHEAT-0010.json": "8ad591c71cf182783e3ba66efe336bd07ff4ac6a5e4ca518708a0d0aa0da17e2",
+   "modules/ase-rsn-anticheat/tests/test_rsn_anticheat_acceptance.cpp": "71628d0dcf0ac6bda69fc029b70ef8df517b8b6c7e4d28ecf12db4ac1076391c",
+   "modules/ase-rsn-arc/acceptance/AC-AVT-RSN-ARC-0002.json": "712a19de20a273560e3b61559b718efe191a8489ae252cabbd0578262bc517de",
+   "modules/ase-rsn-arc/acceptance/AC-AVT-RSN-ARC-0003.json": "e4d8877576613c821868c04d57ada70261dbba4245750fb47adbcc83539b3d94",
+   "modules/ase-rsn-arc/acceptance/AC-AVT-RSN-ARC-0004.json": "b4b7428bfadbffe6b5d3e825630fb6f19003dbc0d4474ca61ec3b766d1dfc835",
+   "modules/ase-rsn-arc/acceptance/AC-AVT-RSN-ARC-0005.json": "fb6625a4d72e84bfb9f9346e9c6b27624dfd3ec4ec6da92986bfba1794c80332",
+   "modules/ase-rsn-arc/acceptance/AC-AVT-RSN-ARC-0006.json": "dd822488890179992a086e3c026b910bf180461228e478e56d80a2259d8a486f",
+   "modules/ase-rsn-arc/tests/test_rsn_arc_acceptance.cpp": "7ee378a5736f5c675d992472966178b662e5cd0b20133205fbb0a387ca69c316"
+  },
+  "settled": true,
+  "taken_unix": 1796727583.9913733,
+  "unit": "modules/ase-storage",
+  "unit_digest": "9fb7d41f31290465a54fe0be85626046a041d679acd0e35c33eb5308d38e8075",
+  "unit_dirty": {
+   "modules/ase-storage/acceptance/AC-AVT-STORAGE-0001.json": "3d22619912d291240b70db2b815b4bd896539b7a40d070a376ff3f9db1338a15",
+   "modules/ase-storage/acceptance/verdict/verdict.json": "4d36844a05265d8fdb46bec25d2869578f0e7df43f7b1ce6bed598a39a7c51a0",
+   "modules/ase-storage/tests/CMakeLists.txt": "3b8dfb44b63aa2fa9b65362e6bf98d84f0b000e9630d8ee28511f378692092dd",
+   "modules/ase-storage/tests/test_storage_acceptance.cpp": "fc6c0e976abebb4a3fc05b6e491801a5ea566e86562aa069024442a3bfb90e52"
+  },
+  "unit_head": "29bf8308ec722c4a7f337aa6eeebc2b6556a9ffc"
+ },
+ "written_unix": 1796727589
+}

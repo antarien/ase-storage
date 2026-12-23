@@ -9,7 +9,7 @@ ASE TEST CONFIGURATION
 @layer       3 (Module)
 @created     2026-07-11
 @modified    2026-07-11
-@version     00.00.39.00039 [core]
+@version     00.00.39.00040 [core]
 
 Copyright (c) Jan Ohlmann. All rights reserved.
 Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -90,3 +90,31 @@ add_test(NAME ${PROJECT_NAME}-standard-test
     COMMAND ${PROJECT_NAME}-standard-test --rts ${CMAKE_CURRENT_SOURCE_DIR}/../data/rts
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
+#[[
+THE ACCEPTANCE TEST (usecase:101396 assure engine component quality). ase-storage-acceptance-test reads every
+criterion of modules/ase-storage/acceptance/ and hands the scenario it names to judge_unit of the acceptance kernel
+(manager_space_full: StorageIniSystem started over a registry filled to its entity mask but for the criterion's live
+room). The folder of the criteria reaches it as a compile definition. The runtime follows the profile, named target
+by target: a CMake variable in the link list is refused by the headless check of the acceptance programs.
+]]
+add_executable(ase-storage-acceptance-test test_storage_acceptance.cpp)
+target_compile_definitions(ase-storage-acceptance-test PRIVATE
+    DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+    ASE_STORAGE_ACCEPTANCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../acceptance"
+    ASE_ACCEPTANCE_BUILD="${CMAKE_BINARY_DIR}"
+)
+target_link_libraries(ase-storage-acceptance-test
+    PRIVATE
+        ase::storage
+        ase::tests-acceptance
+        doctest::doctest
+)
+if(ASE_RUNTIME_PROFILE STREQUAL "embedded")
+    target_link_libraries(ase-storage-acceptance-test PRIVATE ase::kernel-embedded)
+else()
+    target_link_libraries(ase-storage-acceptance-test PRIVATE ase::ecs)
+endif()
+set_target_properties(ase-storage-acceptance-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+# THE UNIT HOOK RUNS THIS PROGRAM, NEVER CTEST: tools/ase-forge/ase-harness/lib/unit_acceptance.py builds this target
+# alone after a write into its unit or its closure and runs it within ASE_ACCEPTANCE_DEADLINE_S (ARCH_ASE_AUT).
+set_target_properties(ase-storage-acceptance-test PROPERTIES EXCLUDE_FROM_ALL ON ASE_ACCEPTANCE_DEADLINE_S 300)

@@ -10,8 +10,8 @@
  * @schedule    Preservation
  * @usecase     usecase:100265 - check access clearance
  * @created     2026-07-28
- * @modified    2026-10-13
- * @version     00.00.39.00039 [core]
+ * @modified    2026-12-12
+ * @version     00.00.39.00040 [core]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -63,7 +63,8 @@
  * HUB Pattern (Active)
  *
  * READS (from Hub):
- *   HUB_SESS_LIFE rows marked HUB_SESS_LIFE_GONE (hub::row_each) — the row
+ *   the rows carrying the mark HUB_SESS_LIFE_GONE (hub::mark_each), which
+ *   hub_rows.json declares at the kind HUB_SESS_LIFE only — the row
  *   decides which owner is dead; no value is read back, which is why no
  *   NOT_FOUND check appears in tick()
  *
@@ -81,8 +82,9 @@
  * FLYWEIGHT Pattern (Active)
  *   hub::remove delegates to HubResourceManager, which drops the
  *   (owner, value_id) entry from O(1) libcuckoo storage and destroys the
- *   hub-internal value entity. This system holds no handle and no copy of the
- *   values; the owner id is the only thing it carries, as a plain uint32_t.
+ *   hub-internal value entity. This system holds no handle and keeps none of
+ *   the values; the owner id of the visited row is the only thing it carries,
+ *   as a plain uint32_t, and every removal acts on the values in the hub.
  *
  * ECS SYSTEM IMPLEMENTATION COMPLIANCE
  *
@@ -178,7 +180,7 @@
 #include <ase/storage/systems/keycard/storage_kycd_sess_cln_sys.hpp>
 // Components from same module
 #include <ase/storage/components/tag/storage_kycd_vld_tag.hpp>
-// Hub API (row_each over HUB_SESS_LIFE + remove)
+// Hub API (mark_each over HUB_SESS_LIFE_GONE + remove)
 #include <ase/hub/api.hpp>
 // Logging
 #include <ase/log/log.hpp>
@@ -205,8 +207,9 @@ void StorageKycdSessClnSystem::on_start(ecs::Registry& /*registry*/) {
 
 void StorageKycdSessClnSystem::tick(ecs::Registry& registry, float /*dt*/) {
     /**
-     * Single pass over the life rows HUB_SESS_LIFE that carry the mark
-     * HUB_SESS_LIFE_GONE. The mark is what distinguishes a dead SESSION from an
+     * Single pass over the storage of the mark HUB_SESS_LIFE_GONE, which
+     * hub_rows.json declares at the kind HUB_SESS_LIFE only, so every row it
+     * holds is a life row. The mark is what distinguishes a dead SESSION from an
      * ordinary entity that merely lacks a claim row; HubSessLifeClnSystem and
      * HubNetBctReqSystem classify a disconnect through the same mark.
      *
@@ -225,7 +228,7 @@ void StorageKycdSessClnSystem::tick(ecs::Registry& registry, float /*dt*/) {
      * tick, it withdraws the life row on the next one.
      */
     auto vld_view = registry.view<StorageKycdVldTag>();
-    hub::row_each(registry, "HUB_SESS_LIFE"_hs, "HUB_SESS_LIFE_GONE"_hs, [&](ecs::Entity session) {
+    hub::mark_each(registry, "HUB_SESS_LIFE_GONE"_hs, [&](ecs::Entity session) {
         if (!vld_view.contains(session)) {
             return;
         }

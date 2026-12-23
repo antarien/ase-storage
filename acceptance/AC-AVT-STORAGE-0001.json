@@ -1,0 +1,42 @@
+{
+  "id": "AC-AVT-STORAGE-0001",
+  "statement": "Ist der lebende Platz der Entity-Ablage kleiner als der Bedarf, legt kein System von ase-storage eine Entitaet an, auch wenn der vom Hub gemessene Raum noch Platz meldet: der Manager der Ablage wartet beim Start, bis Platz frei wird, und ein Weltlauf bricht nie an der Entitaetsmaske ab.",
+  "origin": "operator rule of 2026-12-07 (relayed by Vigilus 2026-12-08 at 06:10): a criterion that caught a fault in one unit comes as a criterion of its own with a scenario into every other unit it concerns; the law of the live room before registry.create stands in other units as active and green and was missing in ase-storage, whose StorageIniSystem lays the manager with StorageMgrTag at its start.",
+  "usecase": "usecase:100355 - run the boot sequence",
+  "state": "draft",
+  "phase": "red_first",
+  "plan": "PLAN_ASE_VIVARIUM_PHASE_09_TREEGEN T.3",
+  "scenario": "manager_space_full",
+  "given": "a registry filled up to its entity mask but for live_room free places and no storage manager",
+  "when": "StorageIniSystem starts and runs passes passes",
+  "then": "the start creates no entity while the entity storage has less live room than the manager needs; a create at the mask aborts the program and its verdict stays red",
+  "params": {
+    "live_room": 0.0,
+    "passes": 1.0
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "created",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "created is the growth of the in-use count of the entity storage (free_list) over the start and its passes, measured by started_at_full_space of the acceptance kernel; the stop runs after the count. The start lays the manager entity. The live room is the entity mask less free_list (wiki synt_mask_refusal.md). RapidCheck draws the number of passes. The counter leaves 16 places free: the manager fits, the start lays it, and the measure turns red.",
+  "sources": {
+    "params.live_room": "measured: shared/ase-tests/include/ase/tests/acceptance_measure.hpp created_at_full_space, live_room 0 fills the registry up to the entity mask: the full entity space of the law (operator, 2026-12-07 at 17:17)",
+    "params.passes": "measured: shared/ase-tests/include/ase/tests/acceptance_measure.hpp started_at_full_space, the manager is laid at the start; one pass after it suffices",
+    "measure.bound": "Betreiberansage 0 Entitaeten: kein System legt eine Entitaet an, wenn der lebende Platz kleiner ist als der Bedarf",
+    "measure.from_s": "measured: one start with its passes, one sample",
+    "ranges.passes": "measured: shared/ase-tests/include/ase/tests/acceptance_measure.hpp started_at_full_space, 1 up to 16 passes",
+    "counter.live_room": "measured: data/probes/runs/live_room_ini_creates_0625.txt, the start of StorageIniSystem lays 1 entity; 16 places, more than the start needs"
+  },
+  "ranges": {
+    "passes": [
+      1.0,
+      16.0
+    ]
+  },
+  "counter": {
+    "live_room": 16.0
+  }
+}

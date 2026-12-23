@@ -11,7 +11,7 @@
  * @design      DSGN_021
  * @usecase     usecase:100264 - issue customer keycard
  * @created     2026-04-05
- * @modified    2026-10-14
+ * @modified    2026-12-11
  * @version     00.00.39.00039 [core]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
@@ -58,6 +58,13 @@
  * FLYWEIGHT PATTERN (Active - StorageResourceManager via ctx)
  *   JWT secret stored in StorageResourceManager.
  *   Registered in ctx() for all storage systems to access.
+ *
+ * WHY THE START WAITS FOR LIVE ROOM (AC-AVT-STORAGE-0001)
+ *
+ * A create beyond the live room of the entity storage, the entity mask less free_list(), aborts in entity_at, and
+ * the room the hub measures says nothing about that storage. The start therefore asks the storage first: below
+ * STG_MGR_ENTITY_NEED free places it creates nothing, names the wait once per pass with CAPACITY_REACHED, and tick lays the manager (and with it the ctx store, the secret and the realm directories)
+ * in the first pass with room. No pending marker exists here to retire: the absent manager IS the open request.
  *
  * ECS SYSTEM IMPLEMENTATION COMPLIANCE
  *
@@ -177,7 +184,15 @@ namespace ase::storage {
 // NO View/Query operations in helpers! Only pure math!
 namespace {
 
-// No helper functions needed → all logic inline in on_start()
+/**
+ * Whether the entity storage still holds room for what the start lays.
+ *
+ * Pure comparison of primitives: in_use is the free_list() of the entity storage, ceiling its entity mask. A create
+ * at the mask aborts in entity_at, so the start needs STG_MGR_ENTITY_NEED places below it.
+ */
+bool storage_has_room(uint32_t in_use, uint32_t ceiling) {
+    return in_use < ceiling && ceiling - in_use >= STG_MGR_ENTITY_NEED;
+}
 
 }  // namespace
 
@@ -186,6 +201,16 @@ namespace {
 
 void StorageIniSystem::on_start(ecs::Registry& registry) {
     log::debug("[StorageIni] Started");
+
+    // THE LIVE ROOM COMES FIRST (AC-AVT-STORAGE-0001): without room for the manager the whole start waits;
+    // tick runs it again in the first pass with room.
+    const auto in_use = static_cast<uint32_t>(registry.storage<ecs::Entity>().free_list());
+    const auto ceiling = static_cast<uint32_t>(entt::entt_traits<ecs::Entity>::entity_mask);
+    if (!storage_has_room(in_use, ceiling)) {
+        log::warn(log::WRN::CAT::CAPACITY_REACHED, "StorageIniSystem", "entity_mask", static_cast<float>(in_use),
+                  static_cast<float>(ceiling));
+        return;
+    }
 
     // Create manager entity with tag
     auto entity = registry.create();
@@ -260,8 +285,13 @@ void StorageIniSystem::on_start(ecs::Registry& registry) {
     log::info("[StorageIni] Storage module ready");
 }
 
-void StorageIniSystem::tick(ecs::Registry& /*registry*/, float /*dt*/) {
-    // Initialization system has no per-tick logic
+void StorageIniSystem::tick(ecs::Registry& registry, float /*dt*/) {
+    // A manager refused at the start for lack of live room is laid in the first pass that finds room;
+    // on_start measures the room itself and names the wait once per pass.
+    auto manager_view = registry.view<StorageMgrTag>();
+    if (manager_view.begin() == manager_view.end()) {
+        on_start(registry);
+    }
 }
 
 void StorageIniSystem::on_stop(ecs::Registry& registry) {
